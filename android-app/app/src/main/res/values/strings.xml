@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Antigravity</string>
+    <string name="mode_studio">Studio</string>
+    <string name="mode_hub">Hub</string>
+    <string name="oauth_browser_auto">Auto</string>
+    <string name="oauth_browser_chrome">Chrome</string>
+    <string name="oauth_browser_edge">Edge</string>
+    <string name="action_restart_engine">Restart Engine</string>
+    <string name="action_hide_bar">Hide top bar</string>
+    <string name="action_show_bar">Controls</string>
+    <string name="status_checking">Checking local engine…</string>
+    <string name="status_bootstrapping">Starting Termux engine…</string>
+    <string name="status_waiting_health">Waiting for localhost:4410…</string>
+    <string name="status_starting_hub">Starting Official Hub…</string>
+    <string name="btn_open_permissions">App Permissions</string>
+    <string name="btn_open_termux">Open Termux</string>
+    <string name="btn_retry_connection">Retry Connection</string>
+    <string name="btn_copy_command">Copy</string>
+    <string name="manual_command">agy-android ensure-running</string>
+    <string name="notif_channel_engine_name">Antigravity Engine</string>
+    <string name="notif_channel_alerts_name">Antigravity Alerts</string>
+    <string name="notif_engine_title">Antigravity Engine Active</string>
+    <string name="notif_engine_body">Companion runtime connected on localhost:4410</string>
+    <string name="notif_action_open">Open</string>
+    <string name="notif_action_restart">Restart</string>
+    <string name="notif_action_stop">Stop</string>
+</resources>

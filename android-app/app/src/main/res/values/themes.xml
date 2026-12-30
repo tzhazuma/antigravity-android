@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Antigravity" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/antigravity_bg</item>
+        <item name="android:colorBackground">@color/antigravity_bg</item>
+        <item name="android:statusBarColor">@color/antigravity_bg</item>
+        <item name="android:navigationBarColor">@color/antigravity_bg</item>
+        <item name="colorPrimary">@color/antigravity_primary</item>
+        <item name="colorAccent">@color/antigravity_primary</item>
+        <item name="android:textColorPrimary">@color/antigravity_fg_bright</item>
+        <item name="android:textColorSecondary">@color/antigravity_fg_muted</item>
+    </style>
+</resources>

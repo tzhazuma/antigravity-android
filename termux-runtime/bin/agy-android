@@ -1,0 +1,401 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Antigravity Android runtime supervisor CLI
+# Designed for both interactive Termux shells and com.termux.RUN_COMMAND background calls.
+
+export HOME="${HOME:-/data/data/com.termux/files/home}"
+if [ -d "/data/data/com.termux/files/usr/bin" ]; then
+  export PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+  export PATH="$HOME/.local/bin:$PREFIX/bin:$PATH"
+  export LD_LIBRARY_PATH="${PREFIX}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+else
+  export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+fi
+
+# Termux-optimized Go/Node runtime flags
+export GOMEMLIMIT="${GOMEMLIMIT:-1536MiB}"
+export NODE_OPTIONS="${NODE_OPTIONS:---dns-result-order=ipv4first}"
+export AGY_CLI_DISABLE_AUTO_UPDATE="${AGY_CLI_DISABLE_AUTO_UPDATE:-true}"
+
+resolve_app_home() {
+  if [ -n "${AGY_ANDROID_HOME:-}" ] && [ -f "${AGY_ANDROID_HOME}/bridge-server.mjs" ]; then
+    printf '%s\n' "$AGY_ANDROID_HOME"
+    return 0
+  fi
+
+  local script_path="$0"
+  if command -v readlink >/dev/null 2>&1; then
+    local resolved=""
+    resolved=$(readlink -f "$script_path" 2>/dev/null || true)
+    if [ -n "$resolved" ]; then
+      script_path="$resolved"
+    fi
+  fi
+
+  local candidate=""
+  candidate=$(cd "$(dirname "$script_path")/.." 2>/dev/null && pwd -P || true)
+  if [ -n "$candidate" ] && [ -f "$candidate/bridge-server.mjs" ]; then
+    printf '%s\n' "$candidate"
+    return 0
+  fi
+
+  printf '%s\n' "$HOME/antigravity-android"
+}
+
+APP_HOME="$(resolve_app_home)"
+RUN_DIR="$APP_HOME/run"
+LOG_DIR="$APP_HOME/logs"
+PID_FILE="$RUN_DIR/bridge-server.pid"
+LOG_FILE="$LOG_DIR/bridge-server.log"
+BRIDGE_SCRIPT="$APP_HOME/bridge-server.mjs"
+BRIDGE_PORT="${AGY_BRIDGE_PORT:-4410}"
+PROXY_PORT="${AGY_PROXY_PORT:-4411}"
+HEALTH_URL="http://127.0.0.1:${BRIDGE_PORT}/api/health"
+
+mkdir -p "$RUN_DIR" "$LOG_DIR"
+
+http_get() {
+  local url="$1"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsS --max-time 2 "$url"
+  elif command -v node >/dev/null 2>&1; then
+    node -e '
+      const url = process.argv[1];
+      fetch(url, { signal: AbortSignal.timeout(2000) })
+        .then(async (r) => {
+          if (!r.ok) process.exit(1);
+          process.stdout.write(await r.text());
+        })
+        .catch(() => process.exit(1));
+    ' "$url"
+  else
+    python3 -c '
+import sys, urllib.request
+with urllib.request.urlopen(sys.argv[1], timeout=2) as r:
+    if r.status != 200:
+        sys.exit(1)
+    sys.stdout.write(r.read().decode("utf-8"))
+' "$url"
+  fi
+}
+
+http_post_empty() {
+  local url="$1"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsS --max-time 20 -X POST "$url" -H "Content-Type: application/json" -d '{}'
+  elif command -v node >/dev/null 2>&1; then
+    node -e '
+      const url = process.argv[1];
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        signal: AbortSignal.timeout(20000),
+      })
+        .then(async (r) => {
+          const text = await r.text();
+          if (!r.ok) {
+            process.stderr.write(text + "\n");
+            process.exit(1);
+          }
+          process.stdout.write(text);
+        })
+        .catch((e) => {
+          process.stderr.write(e.message + "\n");
+          process.exit(1);
+        });
+    ' "$url"
+  else
+    python3 -c '
+import sys, urllib.request
+req = urllib.request.Request(sys.argv[1], data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+with urllib.request.urlopen(req, timeout=20) as r:
+    sys.stdout.write(r.read().decode("utf-8"))
+' "$url"
+  fi
+}
+
+check_health() {
+  http_get "$HEALTH_URL" >/dev/null 2>&1
+}
+
+read_pid() {
+  if [ -f "$PID_FILE" ]; then
+    tr -d '[:space:]' < "$PID_FILE"
+  fi
+}
+
+is_bridge_pid_alive() {
+  local pid="$1"
+  if [ -z "$pid" ] || ! [[ "$pid" =~ ^[0-9]+$ ]]; then
+    return 1
+  fi
+  if ! kill -0 "$pid" 2>/dev/null; then
+    return 1
+  fi
+  if [ -r "/proc/$pid/cmdline" ]; then
+    tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q "bridge-server\.mjs"
+    return $?
+  fi
+  ps -p "$pid" -o command= 2>/dev/null | grep -q "bridge-server\.mjs"
+}
+
+start_bridge() {
+  local quiet="${1:-0}"
+
+  if check_health; then
+    if [ "$quiet" -eq 0 ]; then
+      echo "Antigravity bridge is already healthy on http://127.0.0.1:${BRIDGE_PORT}"
+    fi
+    return 0
+  fi
+
+  local existing_pid
+  existing_pid="$(read_pid || true)"
+  if [ -n "$existing_pid" ] && is_bridge_pid_alive "$existing_pid"; then
+    # Running process exists but wasn't ready yet; wait briefly before restarting.
+    local i=0
+    while [ "$i" -lt 20 ]; do
+      if check_health; then
+        [ "$quiet" -eq 0 ] && echo "Antigravity bridge ready (PID $existing_pid)"
+        return 0
+      fi
+      sleep 0.25
+      i=$((i + 1))
+    done
+    kill "$existing_pid" 2>/dev/null || true
+    sleep 0.5
+  fi
+  rm -f "$PID_FILE"
+
+  if [ ! -f "$BRIDGE_SCRIPT" ]; then
+    echo "Error: bridge-server.mjs not found at $BRIDGE_SCRIPT" >&2
+    return 1
+  fi
+  if ! command -v node >/dev/null 2>&1; then
+    echo "Error: node executable not found in PATH ($PATH)" >&2
+    return 1
+  fi
+
+  if command -v termux-wake-lock >/dev/null 2>&1; then
+    termux-wake-lock >/dev/null 2>&1 || true
+  fi
+
+  export AGY_BRIDGE_PORT="$BRIDGE_PORT"
+  export AGY_PROXY_PORT="$PROXY_PORT"
+
+  nohup node "$BRIDGE_SCRIPT" >> "$LOG_FILE" 2>&1 < /dev/null &
+  local new_pid=$!
+  printf '%s\n' "$new_pid" > "$PID_FILE"
+
+  local attempts=0
+  local max_attempts=60
+  while [ "$attempts" -lt "$max_attempts" ]; do
+    if check_health; then
+      if [ "$quiet" -eq 0 ]; then
+        echo "Antigravity bridge started (PID $new_pid) on http://127.0.0.1:${BRIDGE_PORT} (proxy :${PROXY_PORT})"
+      fi
+      return 0
+    fi
+    if ! kill -0 "$new_pid" 2>/dev/null; then
+      rm -f "$PID_FILE"
+      echo "Error: bridge-server.mjs exited prematurely. Recent logs:" >&2
+      tail -n 30 "$LOG_FILE" >&2 || true
+      return 1
+    fi
+    sleep 0.25
+    attempts=$((attempts + 1))
+  done
+
+  echo "Error: timed out waiting for bridge health at $HEALTH_URL" >&2
+  tail -n 30 "$LOG_FILE" >&2 || true
+  return 1
+}
+
+stop_bridge() {
+  local pid
+  pid="$(read_pid || true)"
+  local stopped=0
+
+  if [ -n "$pid" ] && is_bridge_pid_alive "$pid"; then
+    kill -TERM "$pid" 2>/dev/null || true
+    local i=0
+    while [ "$i" -lt 25 ]; do
+      if ! kill -0 "$pid" 2>/dev/null; then
+        stopped=1
+        break
+      fi
+      sleep 0.2
+      i=$((i + 1))
+    done
+    if [ "$stopped" -eq 0 ] && kill -0 "$pid" 2>/dev/null; then
+      kill -KILL "$pid" 2>/dev/null || true
+      stopped=1
+    fi
+    echo "Stopped Antigravity bridge (PID $pid)"
+  elif command -v pkill >/dev/null 2>&1 && pkill -f "$BRIDGE_SCRIPT" 2>/dev/null; then
+    echo "Stopped Antigravity bridge process"
+  else
+    echo "Antigravity bridge is not running"
+  fi
+
+  rm -f "$PID_FILE"
+  if command -v termux-wake-unlock >/dev/null 2>&1; then
+    termux-wake-unlock >/dev/null 2>&1 || true
+  fi
+}
+
+show_status() {
+  local pid
+  pid="$(read_pid || true)"
+  local pid_state="stopped"
+  if [ -n "$pid" ] && is_bridge_pid_alive "$pid"; then
+    pid_state="running (PID $pid)"
+  fi
+
+  echo "Bridge process: $pid_state"
+  echo "App home:       $APP_HOME"
+  echo "Log file:       $LOG_FILE"
+
+  local health_json=""
+  if health_json=$(http_get "$HEALTH_URL" 2>/dev/null); then
+    echo "Health API:     OK ($HEALTH_URL)"
+    if command -v python3 >/dev/null 2>&1; then
+      printf '%s' "$health_json" | python3 -m json.tool
+    else
+      printf '%s\n' "$health_json"
+    fi
+    return 0
+  else
+    echo "Health API:     OFFLINE ($HEALTH_URL)"
+    return 1
+  fi
+}
+
+show_logs() {
+  if [ ! -f "$LOG_FILE" ]; then
+    echo "No log file yet at $LOG_FILE"
+    return 0
+  fi
+  if [ "${1:-}" = "-f" ] || [ "${1:-}" = "--follow" ]; then
+    exec tail -n 100 -f "$LOG_FILE"
+  fi
+  local lines="${1:-100}"
+  tail -n "$lines" "$LOG_FILE"
+}
+
+open_browser_url() {
+  local url="$1"
+  if [ -x "$HOME/.local/bin/xdg-open" ]; then
+    "$HOME/.local/bin/xdg-open" "$url" >/dev/null 2>&1 &
+  elif command -v termux-open-url >/dev/null 2>&1; then
+    termux-open-url "$url" >/dev/null 2>&1 &
+  elif [ "$(uname -s)" = "Darwin" ]; then
+    open "$url"
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$url" >/dev/null 2>&1 &
+  else
+    return 1
+  fi
+}
+
+launch_hub() {
+  local print_only=0
+  if [ "${1:-}" = "--print-only" ]; then
+    print_only=1
+  fi
+
+  start_bridge 1
+  local resp
+  resp=$(http_post_empty "http://127.0.0.1:${BRIDGE_PORT}/api/hub/start")
+
+  local url=""
+  if command -v node >/dev/null 2>&1; then
+    url=$(node -e '
+      const d = JSON.parse(process.argv[1]);
+      process.stdout.write(d.wsLaunchUrl || d.launchUrl || "");
+    ' "$resp")
+  else
+    url=$(python3 -c '
+import json, sys
+d = json.loads(sys.argv[1])
+sys.stdout.write(d.get("wsLaunchUrl") or d.get("launchUrl") or "")
+' "$resp")
+  fi
+
+  if [ -z "$url" ]; then
+    echo "Error: hub started but launch URL was empty: $resp" >&2
+    return 1
+  fi
+
+  echo "Antigravity Hub URL: $url"
+  if [ "$print_only" -eq 0 ]; then
+    open_browser_url "$url" || true
+  fi
+}
+
+run_tui() {
+  if ! command -v agy >/dev/null 2>&1; then
+    echo "Error: agy binary not found in PATH ($PATH)" >&2
+    return 1
+  fi
+  exec agy "$@"
+}
+
+usage() {
+  cat <<EOF
+Usage: agy-android <command> [args]
+
+Commands:
+  start            Start the background Antigravity bridge server (:4410, :4411)
+  stop             Stop the bridge server and supervised hub/child processes
+  restart          Restart the bridge server
+  ensure-running   Idempotently start the bridge if offline and wait until healthy
+  status           Print bridge process status and /api/health output
+  logs [-f|N]      Show recent bridge logs (or -f to follow)
+  launch-hub       Start agy --hub via bridge and open proxied Hub UI (:4411)
+  tui [args...]    Launch native agy terminal UI with Termux-optimized env
+EOF
+}
+
+cmd="${1:-help}"
+if [ $# -gt 0 ]; then
+  shift
+fi
+
+case "$cmd" in
+  start)
+    start_bridge 0
+    ;;
+  stop)
+    stop_bridge
+    ;;
+  restart)
+    stop_bridge
+    start_bridge 0
+    ;;
+  ensure-running)
+    start_bridge 0
+    ;;
+  status)
+    show_status
+    ;;
+  logs)
+    show_logs "${1:-}"
+    ;;
+  launch-hub)
+    launch_hub "${1:-}"
+    ;;
+  tui)
+    run_tui "$@"
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    echo "Unknown command: $cmd" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

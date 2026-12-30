@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="antigravity_bg">#101010</color>
+    <color name="antigravity_surface">#151515</color>
+    <color name="antigravity_card">#191919</color>
+    <color name="antigravity_card_border">#222222</color>
+    <color name="antigravity_secondary">#272727</color>
+    <color name="antigravity_fg">#CCCCCC</color>
+    <color name="antigravity_fg_bright">#FFFFFF</color>
+    <color name="antigravity_fg_muted">#9D9D9D</color>
+    <color name="antigravity_primary">#007ACC</color>
+    <color name="antigravity_success">#7AAE66</color>
+    <color name="antigravity_warning">#E8975F</color>
+    <color name="antigravity_error">#DE5555</color>
+    <color name="antigravity_code">#D7BA7D</color>
+</resources>

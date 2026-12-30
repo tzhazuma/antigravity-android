@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#101010" id="meta-theme-color">
+  <meta name="color-scheme" content="dark light">
+  <title>Antigravity Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23101010'/%3E%3Cpath d='M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="mobile-backdrop" class="mobile-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar (280px desktop, slide-over <= 768px) -->
+    <aside id="left-sidebar" class="left-sidebar" aria-label="Workspace and Navigation">
+      <div class="sidebar-header">
+        <div class="brand-group">
+          <svg class="ag-logo brand-logo" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="currentColor"/>
+          </svg>
+          <div class="brand-meta">
+            <span class="brand-title">Antigravity</span>
+            <span id="sidebar-engine-pill" class="engine-pill offline">Connecting</span>
+          </div>
+        </div>
+        <div class="sidebar-header-actions">
+          <button id="btn-new-chat" class="icon-btn primary-subtle" type="button" title="New Conversation" aria-label="New Conversation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="btn-close-sidebar-mobile" class="icon-btn mobile-only" type="button" title="Close Sidebar" aria-label="Close Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hub-switch-row">
+        <button id="btn-open-hub" class="hub-switch-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 9l3 3-3 3"/></svg>
+          <span>Switch to Official Hub</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="Sidebar Views">
+        <button class="nav-tab active" type="button" role="tab" aria-selected="true" data-nav="conversations">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chats</span>
+        </button>
+        <button class="nav-tab" type="button" role="tab" aria-selected="false" data-nav="workspaces">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Folders</span>
+        </button>
+        <button class="nav-tab" type="button" role="tab" aria-selected="false" data-nav="customizations">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Setup</span>
+        </button>
+        <button class="nav-tab" type="button" role="tab" aria-selected="false" data-nav="settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-body">
+        <!-- Conversations Pane -->
+        <section id="nav-pane-conversations" class="nav-pane active">
+          <div class="pane-toolbar">
+            <input id="session-search" class="text-input compact" type="search" placeholder="Filter conversations..." aria-label="Filter conversations">
+            <button id="btn-refresh-sessions" class="icon-btn compact" type="button" title="Refresh Conversations" aria-label="Refresh Conversations">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <div id="conversations-list" class="item-list">
+            <div class="empty-hint">Loading sessions...</div>
+          </div>
+        </section>
+
+        <!-- Workspaces Pane -->
+        <section id="nav-pane-workspaces" class="nav-pane">
+          <div class="pane-section">
+            <div class="section-label">Active Workspace</div>
+            <div id="sidebar-active-cwd" class="active-cwd-card">-</div>
+            <button id="btn-open-folder-picker" class="btn btn-primary full-width" type="button">Browse Folders / New Folder</button>
+          </div>
+          <div class="pane-section">
+            <div class="section-header-row">
+              <span class="section-label">Quick Roots</span>
+              <button id="btn-refresh-roots" class="link-btn" type="button">Refresh</button>
+            </div>
+            <div id="roots-list" class="item-list"></div>
+          </div>
+          <div class="pane-section">
+            <div class="section-label">Recent Workspaces</div>
+            <div id="recent-workspaces-list" class="item-list"></div>
+          </div>
+        </section>
+
+        <!-- Customizations Pane -->
+        <section id="nav-pane-customizations" class="nav-pane">
+          <div class="pane-toolbar">
+            <span class="section-label">Skills, Rules, MCP &amp; Plugins</span>
+            <button id="btn-refresh-state" class="icon-btn compact" type="button" title="Refresh Customizations" aria-label="Refresh Customizations">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <div id="customizations-list" class="customizations-container">
+            <div class="empty-hint">Loading customizations...</div>
+          </div>
+        </section>
+
+        <!-- Settings Pane -->
+        <section id="nav-pane-settings" class="nav-pane">
+          <div class="settings-group">
+            <div class="section-label">Theme</div>
+            <div class="segmented-control" id="theme-selector">
+              <button type="button" class="seg-btn active" data-theme-choice="dark">Dark</button>
+              <button type="button" class="seg-btn" data-theme-choice="onyx">Onyx</button>
+              <button type="button" class="seg-btn" data-theme-choice="light">Light</button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="section-label">Font Size</div>
+            <div class="segmented-control" id="fontsize-selector">
+              <button type="button" class="seg-btn" data-fontsize="12">12px</button>
+              <button type="button" class="seg-btn active" data-fontsize="14">14px</button>
+              <button type="button" class="seg-btn" data-fontsize="16">16px</button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <label class="toggle-row">
+              <span>Enter to Send (Shift+Enter newline)</span>
+              <input id="toggle-enter-send" type="checkbox">
+            </label>
+            <label class="toggle-row">
+              <span>Auto-collapse Completed Thoughts</span>
+              <input id="toggle-auto-collapse-thoughts" type="checkbox" checked>
+            </label>
+          </div>
+
+          <div class="settings-group">
+            <div class="section-label">Account &amp; Authentication</div>
+            <div id="settings-auth-status" class="status-box">Checking auth state...</div>
+            <label class="toggle-row">
+              <span>OAuth Browser</span>
+              <select id="select-oauth-browser" class="select-control" aria-label="OAuth Browser">
+                <option value="default">Auto / System</option>
+                <option value="chrome">Google Chrome</option>
+                <option value="edge">Microsoft Edge</option>
+              </select>
+            </label>
+            <div class="btn-stack">
+              <button id="btn-settings-google-auth" class="btn btn-primary full-width" type="button">Sign in with Google</button>
+              <button id="btn-settings-hub-open" class="btn btn-secondary full-width" type="button">Open Official Hub Login</button>
+              <div class="inline-form">
+                <input id="settings-api-key" class="text-input" type="password" placeholder="Gemini API Key (AIza...)" autocomplete="off">
+                <button id="btn-save-api-key" class="btn btn-secondary" type="button">Save</button>
+              </div>
+              <button id="btn-settings-logout" class="btn btn-danger-subtle full-width" type="button">Sign Out</button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="section-label">Hub &amp; ACP Engine</div>
+            <div id="settings-hub-status" class="status-box">Checking hub server...</div>
+            <div class="btn-grid-2">
+              <button id="btn-hub-start" class="btn btn-secondary" type="button">Start Hub</button>
+              <button id="btn-hub-restart" class="btn btn-secondary" type="button">Restart Hub</button>
+              <button id="btn-hub-stop" class="btn btn-secondary" type="button">Stop Hub</button>
+              <button id="btn-acp-reconnect" class="btn btn-secondary" type="button">Reconnect ACP</button>
+            </div>
+            <button id="btn-view-logs" class="btn btn-ghost full-width" type="button">Open Engine &amp; Logs Drawer</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Main Center Chat Canvas -->
+    <main id="main-canvas" class="main-canvas">
+      <header id="topbar" class="topbar">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" class="icon-btn" type="button" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+          <button id="btn-workspace-chip" class="workspace-chip" type="button" title="Change Workspace">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span id="workspace-chip-label">Workspace</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="title-group">
+            <h1 id="chat-title" class="chat-title">New Conversation</h1>
+            <span id="usage-pill" class="usage-pill hidden"></span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="session-controls" class="session-controls">
+            <select id="select-model" class="select-control" aria-label="Model">
+              <option value="">Default Model</option>
+            </select>
+            <select id="select-mode" class="select-control" aria-label="Agent Mode">
+              <option value="">Default Mode</option>
+            </select>
+            <div id="config-options-bar" class="config-options-bar"></div>
+          </div>
+          <button id="btn-toggle-aux" class="icon-btn aux-toggle-btn" type="button" title="Toggle Auxiliary Drawer" aria-label="Toggle Auxiliary Drawer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+            <span id="aux-badge" class="aux-badge hidden"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner hidden" role="status"></div>
+
+      <div id="chat-timeline" class="chat-timeline">
+        <!-- Onboarding / Auth Card -->
+        <section id="auth-card" class="auth-card hidden">
+          <div class="auth-card-logo">
+            <svg class="ag-logo" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <h2>Welcome to Antigravity</h2>
+          <p id="auth-card-desc">Sign in with your Google account or provide a Gemini API key to start coding with Antigravity on Android.</p>
+          <div id="oauth-progress-box" class="oauth-progress-box hidden"></div>
+          <div class="auth-actions">
+            <button id="btn-auth-google" class="btn btn-primary btn-lg" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg>
+              <span>Continue with Google</span>
+            </button>
+            <button id="btn-auth-hub" class="btn btn-secondary btn-lg" type="button">Open Official Hub</button>
+            <button id="btn-auth-business" class="btn btn-ghost" type="button">Use Business / Enterprise Account</button>
+          </div>
+          <div class="auth-apikey-box">
+            <button id="btn-toggle-apikey-form" class="link-btn" type="button">Or use a Gemini API Key</button>
+            <div id="auth-apikey-form" class="inline-form hidden">
+              <input id="auth-api-key-input" class="text-input" type="password" placeholder="Paste Gemini API Key..." autocomplete="off">
+              <button id="btn-auth-api-key-submit" class="btn btn-primary" type="button">Connect</button>
+            </div>
+          </div>
+          <button id="btn-dismiss-auth" class="link-btn muted" type="button">Continue offline / inspect workspace</button>
+        </section>
+
+        <!-- Empty Welcome State -->
+        <section id="empty-state" class="empty-state">
+          <svg class="ag-logo empty-logo" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="currentColor"/>
+          </svg>
+          <h2>Antigravity Studio</h2>
+          <p id="empty-cwd-hint" class="empty-cwd-hint">Ready in workspace</p>
+          <div class="starter-chips">
+            <button type="button" class="starter-chip" data-prompt="Summarize the structure and key files in this workspace.">Inspect workspace structure</button>
+            <button type="button" class="starter-chip" data-prompt="Check git status and summarize uncommitted changes.">Review git changes</button>
+            <button type="button" class="starter-chip" data-action="terminal">Open interactive terminal</button>
+            <button type="button" class="starter-chip" data-action="workspace">Switch workspace folder</button>
+          </div>
+        </section>
+
+        <!-- Streaming Messages Timeline -->
+        <div id="messages-container" class="messages-container"></div>
+      </div>
+
+      <!-- Composer -->
+      <footer id="composer-area" class="composer-area">
+        <div class="composer-inner">
+          <!-- / Slash Menu -->
+          <div id="slash-menu" class="composer-popup hidden" role="listbox" aria-label="Slash Commands"></div>
+          <!-- @ Mention Menu -->
+          <div id="mention-menu" class="composer-popup hidden" role="listbox" aria-label="Mention Files"></div>
+
+          <div id="attachments-preview" class="attachments-preview hidden"></div>
+
+          <div class="composer-box">
+            <textarea id="prompt-input" rows="1" placeholder="Ask Antigravity... (/ commands, @ files)" aria-label="Prompt input"></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools-left">
+                <input id="image-file-input" type="file" accept="image/*" multiple class="hidden">
+                <button id="btn-attach-image" class="icon-btn compact" type="button" title="Attach Image" aria-label="Attach Image">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </button>
+                <button id="btn-insert-slash" class="chip-btn" type="button" title="Slash Commands">/</button>
+                <button id="btn-insert-mention" class="chip-btn" type="button" title="Mention File">@</button>
+                <button id="btn-enter-mode-pill" class="chip-btn subtle" type="button" title="Toggle Enter-to-send">Enter: Newline</button>
+              </div>
+              <div class="composer-tools-right">
+                <button id="btn-send-stop" class="send-btn" type="button" title="Send Message" aria-label="Send Message">
+                  <svg id="icon-send" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  <svg id="icon-stop" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Right Auxiliary Drawer (380px desktop, slide-over <= 768px) -->
+    <aside id="aux-drawer" class="aux-drawer collapsed" aria-label="Auxiliary Drawer">
+      <div class="aux-header">
+        <div class="aux-tabs" role="tablist" aria-label="Auxiliary Tabs">
+          <button class="aux-tab active" type="button" role="tab" aria-selected="true" data-aux="changes">Changes</button>
+          <button class="aux-tab" type="button" role="tab" aria-selected="false" data-aux="files">Files</button>
+          <button class="aux-tab" type="button" role="tab" aria-selected="false" data-aux="terminal">Terminal</button>
+          <button class="aux-tab" type="button" role="tab" aria-selected="false" data-aux="logs">Engine</button>
+        </div>
+        <button id="btn-close-aux" class="icon-btn compact" type="button" title="Close Drawer" aria-label="Close Drawer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="aux-body">
+        <!-- Files Changed Tab -->
+        <section id="aux-pane-changes" class="aux-pane active">
+          <div class="aux-subbar">
+            <span id="git-branch-label" class="mono-badge">Git</span>
+            <button id="btn-refresh-git" class="icon-btn compact" type="button" title="Refresh Git Status" aria-label="Refresh Git Status">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <div id="git-files-list" class="item-list compact-list">
+            <div class="empty-hint">Open drawer to inspect git changes</div>
+          </div>
+          <div id="git-diff-viewer" class="diff-viewer hidden">
+            <div class="viewer-header">
+              <span id="git-diff-filename" class="mono-truncate"></span>
+              <button id="btn-close-diff" class="link-btn" type="button">Close</button>
+            </div>
+            <pre id="git-diff-content" class="diff-pre"></pre>
+          </div>
+        </section>
+
+        <!-- Files Explorer Tab -->
+        <section id="aux-pane-files" class="aux-pane">
+          <div class="aux-subbar">
+            <button id="btn-files-up" class="icon-btn compact" type="button" title="Parent Directory" aria-label="Parent Directory">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span id="files-current-path" class="mono-truncate">/</span>
+            <button id="btn-files-mkdir" class="icon-btn compact" type="button" title="New Folder" aria-label="New Folder">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            </button>
+            <button id="btn-refresh-files" class="icon-btn compact" type="button" title="Refresh Files" aria-label="Refresh Files">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <div id="files-explorer-list" class="item-list compact-list"></div>
+          <div id="file-preview-panel" class="file-preview-panel hidden">
+            <div class="viewer-header">
+              <span id="file-preview-name" class="mono-truncate"></span>
+              <div class="viewer-actions">
+                <button id="btn-preview-mention" class="link-btn" type="button">@Mention</button>
+                <button id="btn-preview-copy" class="link-btn" type="button">Copy</button>
+                <button id="btn-close-preview" class="link-btn" type="button">Close</button>
+              </div>
+            </div>
+            <pre id="file-preview-content" class="file-preview-pre"></pre>
+          </div>
+        </section>
+
+        <!-- Terminal Tab -->
+        <section id="aux-pane-terminal" class="aux-pane terminal-pane">
+          <div class="term-helper-bar">
+            <button type="button" class="term-key-btn" data-key="\x03">Ctrl+C</button>
+            <button type="button" class="term-key-btn" data-key="\t">Tab</button>
+            <button type="button" class="term-key-btn" data-key="\x1b">Esc</button>
+            <button type="button" class="term-key-btn" data-key="\x1b[A">&#8593;</button>
+            <button type="button" class="term-key-btn" data-key="\x1b[B">&#8595;</button>
+            <button type="button" class="term-key-btn" data-key="\x1b[D">&#8592;</button>
+            <button type="button" class="term-key-btn" data-key="\x1b[C">&#8594;</button>
+            <button type="button" class="term-key-btn" id="btn-term-clear">Clear</button>
+            <button type="button" class="term-key-btn" id="btn-term-reconnect">Reset</button>
+          </div>
+          <div id="terminal-status-bar" class="terminal-status-bar">Disconnected</div>
+          <pre id="terminal-output" class="terminal-output" tabindex="0"></pre>
+          <div class="terminal-input-bar">
+            <input id="terminal-cmd-input" class="text-input mono" type="text" placeholder="Type command or input..." autocomplete="off" autocapitalize="none" spellcheck="false">
+            <button id="btn-term-send" class="btn btn-primary" type="button">Send</button>
+          </div>
+        </section>
+
+        <!-- Engine & Logs Tab -->
+        <section id="aux-pane-logs" class="aux-pane">
+          <div class="engine-card" id="engine-health-card">
+            <div class="empty-hint">Loading health...</div>
+          </div>
+          <div class="aux-subbar">
+            <span class="section-label">Engine &amp; ACP Logs</span>
+            <div class="viewer-actions">
+              <button id="btn-copy-logs" class="link-btn" type="button">Copy</button>
+              <button id="btn-refresh-logs" class="link-btn" type="button">Refresh</button>
+            </div>
+          </div>
+          <pre id="engine-logs-output" class="logs-pre"></pre>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Visual Folder Picker Modal -->
+  <div id="folder-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="folder-modal-title">Select Workspace Folder</h2>
+        <button id="btn-close-folder-modal" class="icon-btn compact" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="folder-modal-roots" class="roots-chips"></div>
+      <div class="folder-path-bar">
+        <button id="btn-modal-up" class="icon-btn compact" type="button" title="Parent Folder" aria-label="Parent Folder">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <input id="folder-modal-path-input" class="text-input mono" type="text" aria-label="Current Path">
+        <button id="btn-modal-go" class="btn btn-secondary" type="button">Go</button>
+      </div>
+      <div id="folder-modal-list" class="folder-modal-list"></div>
+      <div class="folder-mkdir-row">
+        <input id="folder-new-name" class="text-input" type="text" placeholder="New folder name...">
+        <button id="btn-modal-mkdir" class="btn btn-secondary" type="button">Create Folder</button>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-modal-cancel" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="btn-modal-select" class="btn btn-primary" type="button">Use This Workspace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customization / Item Detail Modal -->
+  <div id="detail-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="detail-modal-title">Details</h2>
+        <button id="btn-close-detail-modal" class="icon-btn compact" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <pre id="detail-modal-body" class="file-preview-pre modal-pre"></pre>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

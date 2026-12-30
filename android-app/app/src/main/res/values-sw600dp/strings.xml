@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_hub">Official Hub</string>
+    <string name="oauth_browser_auto">OAuth: Auto</string>
+    <string name="oauth_browser_chrome">OAuth: Chrome</string>
+    <string name="oauth_browser_edge">OAuth: Edge</string>
+</resources>
